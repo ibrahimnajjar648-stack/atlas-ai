@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Atlas AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --sidebar-w: 260px;
+        --red: #c1272d;
+        --green: #006233;
+        --sidebar-bg: #0d0d0d;
+        --main-bg: #121212;
+        --input-bg: #1a1a1a;
+        --muted: #b9b9b9;
+        --text: #e8e8e8;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body,
+      #app {
+        height: 100%;
+      }
+
+      body {
+        margin: 0;
+        background: var(--main-bg);
+        color: var(--text);
+        font-family: Inter, Cairo, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      }
+
+      #app {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        width: var(--sidebar-w);
+        background: var(--sidebar-bg);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 20px 16px;
+      }
+
+      .sidebar-top {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        align-items: flex-start;
+      }
+
+      .brand {
+        font-weight: 800;
+        font-size: 20px;
+        line-height: 1.1;
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        font-family: Cairo, Inter, sans-serif;
+      }
+
+      .brand .atlas {
+        color: var(--red);
+      }
+
+      .brand .ai {
+        color: var(--green);
+      }
+
+      .btn-new {
+        background: var(--red);
+        color: #fff;
+        border-radius: 10px;
+        padding: 10px 12px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        text-align: left;
+        padding: 10px 12px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        text-align: left;
+      }
+
+      .section-title {
+        color: var(--muted);
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-top: 10px;
+      }
+
+      .history-list {
+        margin-top: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        overflow: auto;
+        max-height: calc(100vh - 240px);
+        padding-right: 6px;
+      }
+
+      .history-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        border-radius: 10px;
+        cursor: pointer;
+        color: var(--muted);
+        font-size: 14px;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.03);
+      }
+
+      .history-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .history-item .icon {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--green);
+        flex: 0 0 10px;
+      }
+
+      .sidebar-bottom {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.03);
+        padding-top: 12px;
+      }
+
+      .profile {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .logout {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        color: var(--muted);
+        padding: 8px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      .main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+
+      .header {
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        font-weight: 600;
+      }
+
+      .title {
+        font-family: Inter, sans-serif;
+        font-size: 15px;
+      }
+
+      .status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--green);
+      }
+
+      .messages {
+        flex: 1;
+        overflow: auto;
+        padding: 18px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        background: var(--main-bg);
+      }
+
+      .message {
+        max-width: 70%;
+        padding: 12px 14px;
+        border-radius: 12px;
+        line-height: 1.4;
+        font-size: 14px;
+      }
+
+      .message.user {
+        align-self: flex-end;
+        background: #1f1f1f;
+        color: var(--text);
+      }
+
+      .message.ai {
+        align-self: flex-start;
+        background: #141414;
+        border: 1px solid var(--green);
+        color: var(--text);
+      }
+
+      .composer {
+        height: 72px;
+        background: var(--main-bg);
+        display: flex;
+        align-items: center;
+        padding: 12px 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.03);
+      }
+
+      .composer-inner {
+        background: var(--input-bg);
+        border-radius: 14px;
+        padding: 10px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+      }
+
+      .attach-btn {
+        background: transparent;
+        border: none;
+        color: var(--muted);
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+
+      .input {
+        flex: 1;
+        background: transparent;
+        border: none;
+        color: var(--text);
+        outline: none;
+        font-size: 14px;
+        padding: 8px;
+      }
+
+      .send-btn {
+        background: var(--red);
+        color: #fff;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      a {
+        color: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <aside class="sidebar" aria-label="Sidebar">
+        <div class="sidebar-top">
+          <div class="brand"><span class="atlas">Atlas</span><span class="ai">AI</span></div>
+          <button id="newChat" class="btn-new">+ New Chat</button>
+          <div class="section-title">History</div>
+          <nav class="history-list" id="historyList" aria-label="History list"></nav>
+        </div>
+
+        <div class="sidebar-bottom">
+          <div class="profile">
+            <div class="profile-info">
+              <div style="font-weight:600">Account</div>
+              <div class="muted" style="font-size:12px" id="accountEmail">user@example.com</div>
+            </div>
+            <button id="logout" class="logout">Logout</button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="header">
+          <div class="title">Atlas AI</div>
+          <div class="status"><span class="dot" aria-hidden="true"></span><span>Connected</span></div>
+        </header>
+
+        <section class="messages" id="messages" aria-live="polite"></section>
+
+        <div class="composer">
+          <div class="composer-inner">
+            <button id="attach" class="attach-btn" title="Attach file" aria-label="Attach file">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05L12.36 20.13a5 5 0 0 1-7.07-7.07l9.09-9.09a3.5 3.5 0 0 1 4.95 4.95l-9.09 9.09a2 2 0 1 1-2.83-2.83l8.49-8.49"/></svg>
+            </button>
+            <input id="msgInput" class="input" type="text" placeholder="Type a message..." aria-label="Message input">
+            <button id="send" class="send-btn">Send</button>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const LOGGED_IN_KEY = 'atlasLoggedInEmail';
+      const CONVERSATIONS_KEY = 'atlas_conversations';
+      const CURRENT_CONV_KEY = 'atlas_current_conversation';
+
+      const messagesEl = document.getElementById('messages');
+      const inputEl = document.getElementById('msgInput');
+      const sendBtn = document.getElementById('send');
+      const historyEl = document.getElementById('historyList');
+      const logoutBtn = document.getElementById('logout');
+      const accountEmail = document.getElementById('accountEmail');
+      const newChatBtn = document.getElementById('newChat');
+
+      let currentConvId = null;
+      let currentMessages = [];
+
+      if (!localStorage.getItem(LOGGED_IN_KEY)) {
+        location.href = 'login.html';
+      }
+
+      accountEmail.textContent = localStorage.getItem(LOGGED_IN_KEY) || 'user@example.com';
+
+      logoutBtn.addEventListener('click', () => {
+        localStorage.removeItem(LOGGED_IN_KEY);
+        location.href = 'login.html';
+      });
+
+      // Load or create a new conversation
+      function loadConversations() {
+        try {
+          const raw = localStorage.getItem(CONVERSATIONS_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveConversations(convs) {
+        localStorage.setItem(CONVERSATIONS_KEY, JSON.stringify(convs));
+      }
+
+      function generateTitle(firstMessage) {
+        const max = 30;
+        return firstMessage.length > max ? firstMessage.substring(0, max) + '...' : firstMessage;
+      }
+
+      function createNewConversation() {
+        const id = 'conv-' + Date.now();
+        currentConvId = id;
+        currentMessages = [];
+        localStorage.setItem(CURRENT_CONV_KEY, id);
+        messagesEl.innerHTML = '';
+        renderHistory();
+      }
+
+      function saveCurrentConversation() {
+        if (!currentConvId || currentMessages.length === 0) return;
+
+        const convs = loadConversations();
+        const existing = convs.findIndex(c => c.id === currentConvId);
+        const title = generateTitle(currentMessages[0].text);
+
+        if (existing !== -1) {
+          convs[existing] = { id: currentConvId, title, messages: currentMessages, timestamp: Date.now() };
+        } else {
+          convs.push({ id: currentConvId, title, messages: currentMessages, timestamp: Date.now() });
+        }
+
+        saveConversations(convs);
+      }
+
+      function loadConversation(convId) {
+        saveCurrentConversation();
+        const convs = loadConversations();
+        const conv = convs.find(c => c.id === convId);
+
+        if (!conv) return;
+
+        currentConvId = convId;
+        currentMessages = conv.messages || [];
+        localStorage.setItem(CURRENT_CONV_KEY, convId);
+        renderMessages();
+        renderHistory();
+      }
+
+      function renderHistory() {
+        const convs = loadConversations();
+        if (convs.length === 0) {
+          historyEl.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:10px;text-align:center">No conversations yet</div>';
+          return;
+        }
+
+        historyEl.innerHTML = convs
+          .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
+          .map(item => `
+            <button class="history-item" type="button" data-conv-id="${escapeHtml(item.id)}">
+              <span class="icon" aria-hidden="true"></span>
+              <span>${escapeHtml(item.title)}</span>
+            </button>
+          `)
+          .join('');
+
+        // Attach click handlers
+        historyEl.querySelectorAll('.history-item').forEach(btn => {
+          btn.addEventListener('click', () => {
+            loadConversation(btn.dataset.convId);
+          });
+        });
+      }
+
+      function renderMessages() {
+        messagesEl.innerHTML = '';
+        currentMessages.forEach(msg => {
+          addMessage(msg.role, msg.text);
+        });
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, char => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        })[char]);
+      }
+
+      function addMessage(role, text) {
+        const el = document.createElement('div');
+        el.className = 'message ' + (role === 'user' ? 'user' : 'ai');
+        el.textContent = text;
+        messagesEl.appendChild(el);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+
+        // Also track in current messages
+        if (!currentMessages.find(m => m.text === text && m.role === role)) {
+          currentMessages.push({ role, text });
+        }
+      }
+
+      async function send() {
+        const text = inputEl.value.trim();
+        if (!text) return;
+
+        addMessage('user', text);
+        inputEl.value = '';
+        sendBtn.disabled = true;
+
+        try {
+          const res = await fetch('/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: text })
+          });
+
+          if (!res.ok) throw new Error('Network error');
+          const data = await res.json();
+          const reply = data.reply || 'No response';
+          addMessage('ai', reply);
+          saveCurrentConversation();
+          renderHistory();
+        } catch {
+          addMessage('ai', 'Unable to get a response.');
+        } finally {
+          sendBtn.disabled = false;
+          inputEl.focus();
+        }
+      }
+
+      sendBtn.addEventListener('click', send);
+      inputEl.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && !event.shiftKey) {
+          event.preventDefault();
+          send();
+        }
+      });
+
+      newChatBtn.addEventListener('click', createNewConversation);
+
+      // Initialize
+      const savedConvId = localStorage.getItem(CURRENT_CONV_KEY);
+      if (savedConvId) {
+        const convs = loadConversations();
+        const conv = convs.find(c => c.id === savedConvId);
+        if (conv) {
+          loadConversation(savedConvId);
+        } else {
+          createNewConversation();
+        }
+      } else {
+        createNewConversation();
+      }
+    </script>
+
+  </body>
+</html>
